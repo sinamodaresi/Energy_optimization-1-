@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بهینه‌سازی انرژی در مراکز داده</title>
+    <style>
+        /* General Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px 20px 80px 20px;
+        }
+
+        /* --- Global Sidebar Navigation (The full menu) --- */
+        .sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            z-index: 1002;
+            top: 0;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.98);
+            overflow-x: hidden;
+            transition: 0.5s;
+            padding-top: 60px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            white-space: nowrap;
+        }
+
+        .sidebar.open {
+            width: 300px;
+            padding: 20px 10px;
+        }
+        
+        .close-btn-sidebar {
+            position: absolute;
+            top: 10px;
+            left: 25px;
+            font-size: 36px;
+            margin-right: 50px;
+            color: #764ba2;
+            cursor: pointer;
+        }
+
+        .sidebar .nav-btn {
+            font-size: 1em;
+            padding: 12px 15px;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: right;
+            margin-bottom: 5px;
+        }
+        
+        /* Stylish & Cheerful Menu Button Colors */
+        .nav-btn.main { background: #1565c0; color: white; border-bottom: 3px solid #0d47a1; }
+        .nav-btn.challenge { background: #ff7043; color: white; border-left: 5px solid #e64a19; }
+        .nav-btn.solution { background: #388e3c; color: white; border-left: 5px solid #1b5e20; }
+        .nav-btn.contact { background: #673ab7; color: white; border-left: 5px solid #4527a0; }
+        /* دکمه جدید برای جمع بندی نهایی */
+        .nav-btn.summary { background: #00bcd4; color: white; border-left: 5px solid #0097a7; }
+
+        /* --- Floating Bottom Navigation --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1001;
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.5);
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            padding: 0 40px; 
+        }
+
+        .bottom-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            padding: 5px 15px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        /* --- Slide and Background Styles (Subtle BG) --- */
+        .slide {
+            min-height: 100vh;
+            display: none; 
+            padding: 60px 20px;
+            animation: fadeIn 0.6s ease-in-out;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        /* The global background image and the overrides for specific slides are removed */
+        .slide::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05); /* Just a very light, subtle overlay */
+            z-index: 1;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            line-height: 1.8;
+            text-align: justify;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Font and Title Balancing --- */
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            color: #4a548d;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 8px;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 1.4em;
+            color: #764ba2;
+            margin: 15px 0 8px 0;
+            font-weight: 600;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 18px;
+            border-right: 5px solid #2196f3; 
+            margin: 15px 0;
+            line-height: 1.7;
+            font-size: 1em;
+        }
+
+        .detail-section {
+            background: #f4f7f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border-left: 5px solid #667eea;
+            line-height: 1.7;
+            font-size: 1em;
+        }
+
+        .detail-section ul {
+            padding-right: 20px;
+            margin-top: 10px;
+            list-style: square;
+        }
+        
+        .timeline-box { /* New Box Style for step-by-step or technical details */
+            background: #e0f2f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-right: 5px solid #009688;
+            line-height: 1.7;
+            font-size: 1em;
+        }
+        
+        .case-study {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ffcc80;
+            margin-top: 20px;
+            line-height: 1.6;
+            font-size: 1em;
+            color: #5d4037;
+        }
+        
+        .risk-assessment { /* New Box Style for highlighting risks */
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #f44336;
+            margin-top: 20px;
+            line-height: 1.6;
+            font-size: 1em;
+            color: #b71c1c;
+        }
+        
+        /* Apply Justify to paragraph-level elements for neatness (No empty lines between paragraphs) */
+        .info-box p, .detail-section p, .timeline-box p, .card > p, .case-study p, .risk-assessment p {
+            text-align: justify;
+            text-justify: inter-word;
+            margin-bottom: 8px;
+        }
+        .info-box p:last-child, .detail-section p:last-child, .timeline-box p:last-child, .card > p:last-child, .risk-assessment p:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* Styling for the new Contact/Personal Details Slide */
+        .contact-card {
+            background: linear-gradient(to right, #ffffff 0%, #f3f0ff 100%);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(103, 58, 183, 0.2);
+            border-top: 5px solid #673ab7;
+        }
+
+        .contact-icon {
+            font-size: 4em;
+            color: #673ab7;
+            margin-bottom: 20px;
+        }
+
+        .contact-info p {
+            font-size: 1.2em;
+            color: #4a4a4a;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .contact-info strong {
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+        
+        /* Timeline Table Styling for Summary Slide */
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.95em;
+            text-align: right;
+        }
+
+        .timeline-table th, .timeline-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+
+        .timeline-table th {
+            background-color: #00bcd4; /* Use summary color */
+            color: white;
+            text-align: center;
+        }
+
+        .timeline-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .timeline-table tr td:first-child {
+            font-weight: bold;
+            text-align: right;
+            width: 40%;
+            color: #0097a7;
+        }
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px 10px 70px 10px;
+            }
+            .sidebar.open {
+                width: 250px;
+            }
+            .bottom-nav {
+                padding: 0 20px;
+                height: 50px;
+            }
+            h1 { font-size: 1.8em; }
+            h2 { font-size: 1.5em; }
+            h3 { font-size: 1.2em; }
+            .info-box, .detail-section, .case-study, .card p, .timeline-box, .risk-assessment, .contact-info p, .timeline-table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="close-btn-sidebar" onclick="closeNav()">&times;</a>
+        
+        <button class="nav-btn main" onclick="changeSlide(0); closeNav();">🏠 صفحه اصلی</button>
+        <button class="nav-btn main" onclick="changeSlide(1); closeNav();">📊 مقدمه: ضرورت بهینه‌سازی</button>
+        
+        <button class="nav-btn challenge" onclick="changeSlide(2); closeNav();">⚡ چالش ۱: ترکیب هوا</button>
+        <button class="nav-btn solution" onclick="changeSlide(3); closeNav();">💡 راهکار ۱: محصورسازی راهرو</button>
+        <button class="nav-btn solution" onclick="changeSlide(4); closeNav();">♻️ راهکار ۱.۵: بازیافت گرما</button>
+        
+        <button class="nav-btn challenge" onclick="changeSlide(5); closeNav();">📉 چالش ۲: کمپرسورها</button>
+        <button class="nav-btn solution" onclick="changeSlide(6); closeNav();">📈 راهکار ۲: سرمایش طبیعی</button>
+        
+        <button class="nav-btn challenge" onclick="changeSlide(7); closeNav();">💻 چالش ۳: پایش کورکورانه</button>
+        <button class="nav-btn solution" onclick="changeSlide(8); closeNav();">🧠 راهکار ۳: کنترل هوشمند</button>
+        
+        <button class="nav-btn summary" onclick="changeSlide(9); closeNav();">✅ جمع‌بندی نهایی و نقشه راه</button>
+
+        <button class="nav-btn contact" onclick="changeSlide(10); closeNav();">👤 مشخصات فردی</button>
+
+    </div>
+
+    <div class="container">
+        <div class="slide active" id="slide0">
+            <h1>طرح جامع بهینه‌سازی انرژی در مراکز داده</h1>
+            <p style="text-align: center; color: white; font-size: 1.5em; margin-top: -15px; margin-bottom: 20px; position: relative; z-index: 2;">
+                راهکارهای فنی کم‌هزینه برای افزایش پایداری و کاهش مصرف
+            </p>
+            
+            <div class="card">
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div style="font-size: 4em; margin-bottom: 15px; color: #667eea;">🏢</div>
+                    <h2 style="border: none; text-align: center; color: #764ba2;">ارائه به مدیریت محترم</h2>
+                    <p style="font-size: 1.1em; line-height: 1.8; color: #555; margin-top: 20px; text-align: justify;">
+                        این پرزنتیشن با هدف ارائه یک نقشه راه عملیاتی و اقتصادی تدوین شده است. اجرای این طرح، علاوه بر **کاهش چشمگیر هزینه‌های جاری (OPEX)**، به افزایش پایداری و مطابقت مرکز داده با استانداردهای جهانی (مانند PUE زیر ۱.۵) کمک شایانی خواهد کرد و مسیر توسعه پایدار زیرساخت را هموار می‌سازد. تمامی راهکارهای ارائه شده دارای توجیه اقتصادی قوی و **بازگشت سرمایه (ROI) سریع** هستند.
+                    </p>
+                    <div style="margin-top: 30px; font-size: 1.2em; color: #667eea; text-align: right;">
+                        <p style="margin-top: 15px;">🎯 هدف: کاهش **۱۵٪ تا ۲۵٪** در مصرف کل انرژی تأسیسات از طریق اجرای راهکارهای عملیاتی.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide1">
+            <div class="card">
+                <h2>📊 مقدمه: ضرورت فنی و اقتصادی بهینه‌سازی در مراکز داده</h2>
+                
+                <div class="info-box">
+                    <h3 style="color: #c62828; margin-top: 0;">۱. چالش انرژی: فراتر از یک هزینه، یک تهدید عملیاتی</h3>
+                    <p>
+                        مراکز داده به‌عنوان ستون فقرات اقتصاد دیجیتال، نیازمند تأمین پایداری ۲۴ ساعته هستند. اما با افزایش چگالی تجهیزات IT (High-Density Computing)، مصرف انرژی آن‌ها به یک **چالش عملیاتی و استراتژیک** تبدیل شده است. برخلاف تصور رایج، مصرف انرژی فقط شامل برق تجهیزات نیست، بلکه هزینه سنگین **خنک‌سازی** برای دفع گرمای تولید شده را نیز در بر می‌گیرد. در یک دیتاسنتر غیر بهینه، بیش از ۵۰ درصد برق مصرفی کل سایت صرفاً برای خنک‌سازی هدر می‌رود.
+                    </p>
+                    <p>
+                        **ریسک پایداری:** عدم بهینه‌سازی، نه تنها هزینه‌ها را افزایش می‌دهد، بلکه با ایجاد «نقاط داغ» و تحمیل بار اضافی بر سیستم‌های تهویه، **ریسک از کار افتادن سرویس‌ها (Downtime)** را نیز به شکل تصاعدی بالا می‌برد. این یک معادله ساده است: راندمان پایین = ریسک عملیاتی بالا.
+                    </p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>۲. تحلیل شاخص PUE و توجیه اقتصادی (ROI)</h4>
+                    <p>
+                        **PUE (Power Usage Effectiveness)** نسبت کل توان ورودی به مرکز داده (شامل تهویه، روشنایی، و IT) بر توان مصرفی خالص تجهیزات IT است. یک PUE معمول و ضعیف در مراکز داده سنتی، حدود ۲.۰ است؛ یعنی به ازای هر ۱ وات برق که به سرور می‌رسد، ۱ وات دیگر صرف خنک‌سازی، پمپ، فن و ... می‌شود. هدف این طرح دستیابی به **PUE زیر ۱.۵** است.
+                    </p>
+                    <ul>
+                        <li>**کاهش OPEX:** هر $۰.۱$ کاهش در PUE در یک دیتاسنتر ۱ مگاواتی، می‌تواند سالانه ده‌ها هزار دلار صرفه‌جویی در قبض برق به همراه داشته باشد.</li>
+                        <li>**افزایش طول عمر تجهیزات:** با کنترل دقیق‌تر دما و رطوبت، استهلاک تجهیزات کاهش می‌یابد.</li>
+                        <li>**شاخص هدف:** رسیدن به PUE نزدیک به $۱.۳$ در فاز نهایی پروژه.</li>
+                    </ul>
+                </div>
+                
+                <div class="timeline-box">
+                    <h3>۳. مسیر سه‌گانه برای بهینه‌سازی</h3>
+                    <p>
+                        بهینه‌سازی انرژی یک فرآیند گام به گام است. این طرح بر سه ستون اصلی استوار است که باید به ترتیب اجرا شوند: **الف) مدیریت فیزیکی جریان هوا (Containment)، ب) استفاده حداکثری از Free Cooling (سرمایش طبیعی)، ج) کنترل هوشمند مبتنی بر داده (AI/DCIM).** هر گام، بازدهی گام بعدی را افزایش می‌دهد. برای مثال، محصورسازی، ساعات قابل استفاده از Free Cooling را افزایش می‌دهد.
+                    </p>
+                </div>
+
+                <div class="case-study">
+                    <h3>۴. مطالعه موردی جهانی: تأثیر مالی بهینه‌سازی</h3>
+                    <p>
+                        در یک نمونه موردی در ایالات متحده، دیتاسنتری با اجرای راهکارهای مدیریت هوا و Free Cooling توانست PUE را از $۱.۹$ به $۱.۴$ کاهش دهد. این کاهش باعث شد که در یک دوره ۵ ساله، سود حاصل از صرفه‌جویی در انرژی معادل **۴۰٪ کل هزینه‌های تجهیزات سرمایشی اولیه** شود. این امر نشان می‌دهد بهینه‌سازی نه یک هزینه، بلکه یک **سرمایه‌گذاری بلندمدت با بازدهی بالا** است.
+                    </p>
+                </div>
+
+                <div class="risk-assessment">
+                    <h3>۵. ریسک عدم اقدام و پیامدهای آن</h3>
+                    <p>
+                        ادامه کار با PUE بالا و عدم تفکیک هوا، منجر به تحمیل بار دائمی بر سیستم برق اضطراری (UPS و ژنراتور) می‌شود، ظرفیت در دسترس UPS را کاهش می‌دهد و هزینه نگهداری باتری‌ها را بالا می‌برد. همچنین، نقاط داغ به طور تصاعدی ریسک خرابی سخت‌افزاری را در قلب سرویس‌های اصلی افزایش می‌دهند.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide2">
+            <div class="card">
+                <h2>⚡ چالش ۱: ترکیب هوای سرد و گرم و اتلاف ظرفیت هواسازها</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%); border-right-color: #e91e63;">
+                    <h3 style="color: #880e4f; margin-top: 0;">۱. مشکل ریشه‌ای: پدیده «دور زدن هوا» و اتلاف حرارتی (Thermal Dilution)</h3>
+                    <p>
+                        در طراحی‌های سنتی، هوای سرد تزریق شده به راهروی سرد، قبل از اینکه به طور کامل از تجهیزات IT عبور کند و گرم شود، از طریق روزنه‌ها و فضاهای خالی رک‌ها نشت می‌کند و با هوای گرم برگشتی (Return Air) مخلوط می‌شود. این پدیده را **Bypass Air** یا **Short-Circuiting** می‌نامند.
+                    </p>
+                    <p>
+                        **اتلاف حرارتی:** این ترکیب باعث می‌شود دمای برگشتی به هواسازها پایین بیاید (مثلاً ۲۸ درجه به جای ۳۸ درجه). سیستم تهویه (CRAC/CRAH) بر اساس دمای برگشتی کار می‌کند؛ بنابراین، به اشتباه فکر می‌کند که دیتاسنتر به اندازه کافی سرد است و با راندمان پایین یا با سرعت فن کمتر کار می‌کند. این کارکرد ناصحیح باعث می‌شود که هواساز نتواند ظرفیت کامل خود را به محل‌های واقعی مورد نیاز (نقاط داغ) برساند.
+                    </p>
+                </div>
+
+                <div class="risk-assessment">
+                    <h4>۲. پیامدهای فنی مستقیم: نقاط داغ و کاهش عمر مفید</h4>
+                    <p>
+                        نقاط داغ (Hot Spots) در رک‌هایی که هوای سرد کافی دریافت نمی‌کنند، به وجود می‌آیند. این نقاط معمولاً در بالای رک‌ها یا در رک‌هایی با چگالی بالا تشکیل می‌شوند. دمای بیش از ۲۵ درجه در ورودی سرور، باعث می‌شود که سیستم داخلی سرور برای خنک‌سازی خود، فن‌های داخلی را با سرعت بیشتری به کار اندازد. این کار نه تنها مصرف برق خود سرور را افزایش می‌دهد، بلکه طبق استاندارد ASHRAE، دمای بالا **عمر مفید اجزای حساس (مانند خازن‌ها) را به شکل تصاعدی کاهش می‌دهد.**
+                    </p>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>۳. آنالیز CFD و هدر رفت ظرفیت</h3>
+                    <p>
+                        شبیه‌سازی‌های دینامیک سیالات محاسباتی (CFD) نشان می‌دهند که در یک دیتاسنتر بدون محصورسازی، ممکن است تا **۴۰ تا ۶۰ درصد** از هوای سرد تولید شده، هرگز به ورودی تجهیزات IT نرسد و صرفاً در محیط هدر رود. این به این معنی است که سیستم سرمایشی با ۶۰٪ ظرفیت خود برای خنک‌سازی هوای هدر رفته کار می‌کند، نه برای خنک‌سازی سرورها.
+                    </p>
+                </div>
+
+                <div class="case-study">
+                    <h3>۴. توجیه اقتصادی: هزینه تولید هوای هدر رفته</h3>
+                    <p>
+                        با فرض اینکه هزینه تولید یک واحد سرمایش در ایران معادل X تومان باشد، هدر رفت ۶۰٪ از هوای سرد، به معنای پرداخت ۶۰٪ از قبض برق سرمایش برای خنک کردن هوایی است که نیازی به خنک شدن دوباره آن نیست. در یک دیتاسنتر متوسط با بار ۵۰۰ کیلووات، این هدر رفت می‌تواند سالانه **صدها میلیون تومان** هزینه اضافی تحمیل کند. راهکار محصورسازی، این هزینه را به طور مستقیم به صرفه‌جویی تبدیل می‌کند.
+                    </p>
+                </div>
+
+                <div class="timeline-box">
+                    <h3>۵. گام‌های پیشگیری و ارزیابی</h3>
+                    <p>
+                        اولین اقدام برای رفع این چالش، ارزیابی بصری رک‌ها و کف کاذب است. تمام سوراخ‌ها و روزنه‌های بلااستفاده در کف کاذب و همچنین فضاهای خالی رک‌ها، منشأ نشت هوا هستند و باید در فاز اول پروژه با کاورهای مناسب (مانند grommets و blanking panels) مسدود شوند. این اقدام ساده، خود به تنهایی می‌تواند ۱۰٪ صرفه‌جویی اولیه ایجاد کند.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide3">
+            <div class="card">
+                <h2>💡 راهکار ۱: محصورسازی کامل جریان هوا (Aisle Containment) و مدیریت نشت</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-right-color: #4caf50;">
+                    <h3 style="color: #2e7d32; margin-top: 0;">۱. اصل تفکیک: ایجاد دو محیط حرارتی مجزا</h3>
+                    <p>
+                        **محصورسازی (Containment)** به معنای ایجاد یک مانع فیزیکی کامل (سقف‌های شفاف، درب‌ها و پنل‌ها) است که **راهروی سرد** را از **راهروی گرم** جدا می‌کند. با این کار، تضمین می‌شود که هوای سرد ۱۰۰٪ به ورودی سرورها برسد و هوای گرم خروجی نیز ۱۰۰٪ به صورت مستقیم به ورودی هواسازها (Return Air) هدایت شود. با این روش، پدیده **Bypass Air** کاملاً حذف می‌شود.
+                    </p>
+                    <p>
+                        **افزایش دمای Set Point:** نتیجه مستقیم این کار، افزایش دمای برگشتی به هواساز (تا ۳۸ درجه) و حذف نقاط داغ است. با حذف ریسک، می‌توان دمای تنظیم شده (Set Point) هواساز را از ۲۰ درجه به ۲۴ درجه سانتی‌گراد افزایش داد. **افزایش هر ۱ درجه در Set Point، منجر به ۲ تا ۴ درصد صرفه‌جویی در مصرف برق کمپرسور می‌شود.**
+                    </p>
+                </div>
+
+                <div class="timeline-box">
+                    <h4>۲. مراحل اجرای عملی و فنی (بدون توقف سرویس)</h4>
+                    <p>
+                        اجرای این راهکار در سه فاز و بدون نیاز به خاموشی سرویس‌های IT انجام می‌شود:
+                    </p>
+                    <ul>
+                        <li>**فاز الف: مسدودسازی نشت‌ها (Sealing):** نصب **Blanking Panels** در تمامی فضای خالی رک‌ها و مسدودسازی تمامی روزنه‌ها در کف کاذب. این ساده‌ترین و پربازده‌ترین قدم است.</li>
+                        <li>**فاز ب: نصب موانع فیزیکی:** نصب سقف‌های پلی کربناتی یا وینیلی در بالای راهروهای سرد و نصب درب‌های کشویی در ابتدا و انتهای راهرو برای ایجاد تفکیک کامل.</li>
+                        <li>**فاز ج: تنظیم مجدد هواساز:** افزایش تدریجی Set Point دما از ۲۲ درجه به ۲۴ درجه تحت نظارت دقیق سنسورها (که در راهکار ۳ توضیح داده می‌شود).</li>
+                    </ul>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>۳. مدیریت فن‌ها و فشار هوا</h3>
+                    <p>
+                        پس از Containment، دیگر نیازی به فشار فن بالا برای غلبه بر ترکیب هوا نیست. سیستم هوشمند (یا کنترل دستی) می‌تواند سرعت فن‌های هواساز را کاهش دهد. **مصرف انرژی فن‌ها با مکعب سرعت آن‌ها متناسب است (قانون Affinity).** یعنی با کاهش ۲۰ درصدی سرعت فن، مصرف برق فن تا ۵۰ درصد کاهش می‌یابد. این یک صرفه‌جویی عظیم ثانویه است.
+                    </p>
+                </div>
+
+                <div class="case-study">
+                    <h3>۴. بازگشت سرمایه و راندمان تضمین شده</h3>
+                    <p>
+                        بر اساس تجربیات جهانی، هزینه تجهیزات Containment در یک مرکز داده متوسط، اغلب در کمتر از **۱۸ ماه** از محل صرفه‌جویی در مصرف برق سیستم سرمایش، بازگشت سرمایه دارد. شرکت‌های بزرگ مانند IBM و Microsoft این راهکار را به عنوان استاندارد پایه در تمام دیتاسنترهای جدید خود اجرا می‌کنند و به طور میانگین، **۳۰٪ کاهش مصرف برق سرمایش** را گزارش کرده‌اند.
+                    </p>
+                </div>
+                
+                <div class="risk-assessment">
+                    <h3>۵. ریسک عدم اجرای کامل محصورسازی</h3>
+                    <p>
+                        اگر Containment به صورت کامل و ۱۰۰٪ اجرا نشود (مثلاً اگر تنها یکی از روزنه‌های کف کاذب باز بماند)، کارایی آن به شدت کاهش می‌یابد. حتی یک نشت بزرگ می‌تواند باعث شود که هوای گرم با هوای سرد مخلوط شده و راندمان را تا ۲۰٪ کاهش دهد. بنابراین، پایش مداوم تمام موانع فیزیکی ضروری است.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide4">
+            <div class="card">
+                <h2>♻️ راهکار ۱.۵: بهره‌گیری از گرمای تلف‌شده تجهیزات (Waste Heat Recovery)</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #fffde7 0%, #fff9c4 100%); border-right-color: #ffc107;">
+                    <h3 style="color: #f57f17; margin-top: 0;">۱. گرما به عنوان منبع انرژی: ایده PUE منفی</h3>
+                    <p>
+                        پس از اجرای محصورسازی، ما یک جریان هوای گرم متمرکز (با دمای بالا) در اختیار داریم. این گرما ۱۰۰٪ انرژی است که تجهیزات IT مصرف کرده‌اند و دفع آن به محیط، اتلاف سرمایه است. سیستم بازیافت گرما، این انرژی را به منبعی قابل استفاده در خارج از دیتاسنتر تبدیل می‌کند. در مدل‌های پیشرفته، می‌توان ارزش اقتصادی این گرمای بازیافتی را به حدی رساند که PUE مرکز داده **به صورت مجازی به زیر ۱ (PUE منفی)** برسد.
+                    </p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>۲. فناوری و فرآیند بازیافت گرما</h4>
+                    <p>
+                        بازیافت گرما از طریق نصب **مبدل‌های حرارتی هوا به مایع** در مسیر جریان هوای گرم خروجی یا استفاده از سیستم‌های **Liquid Cooling** (که مایع مستقیماً گرمای پردازنده‌ها را جذب می‌کند) انجام می‌شود. مایع گرم (حاوی گرمای سرور) از طریق پمپ‌ها به بخش‌های دیگر منتقل می‌شود.
+                    </p>
+                    <ul>
+                        <li>**گرمای مناسب:** دمای هوای خروجی از دیتاسنتر بین ۳۵ تا ۴۵ درجه سانتی‌گراد، و دمای مایع خروجی از سرورها در Liquid Cooling تا ۶۰ درجه سانتی‌گراد است که برای پیش‌گرمایش بسیار مناسب است.</li>
+                        <li>**کاربرد کلیدی:** پیش‌گرم کردن آب برای بویلرهای ساختمان اداری یا گرمایش فضاهای دیگر.</li>
+                    </ul>
+                </div>
+                
+                <div class="case-study">
+                    <h3>۳. نمونه موفق: درآمدزایی از گرما</h3>
+                    <p>
+                        برنامه‌های موفق بازیافت گرما در اروپا (مانند دیتاسنترهای سوئد و فنلاند) نه تنها هزینه‌ها را کاهش داده‌اند، بلکه با فروش گرمای مازاد به شبکه گرمایش شهری، به **منبع درآمدزایی پایدار** تبدیل شده‌اند. این دیتاسنترها با تأمین گرمایش صدها واحد مسکونی، وابستگی خود به انرژی فسیلی را کاهش داده و تعهدات زیست‌محیطی سازمان را نیز تقویت کرده‌اند.
+                    </p>
+                </div>
+                
+                <div class="risk-assessment">
+                    <h3>۴. چالش‌های فنی در بازیافت گرما</h3>
+                    <p>
+                        چالش اصلی در بازیافت گرما، مطابقت دادن دمای بازیافتی با نیاز بخش‌های مصرف‌کننده است. برای مثال، گرمایش آب آشامیدنی نیاز به دمای پایین‌تر دارد، در حالی که چیلرهای جذبی (که گرما را به سرمایش تبدیل می‌کنند) نیاز به گرمای بالاتر (معمولاً بالای ۷۰ درجه) دارند. این امر نیازمند طراحی دقیق سیستم‌های مبدل حرارتی با توجه به نیازهای داخلی و خارجی است.
+                    </p>
+                </div>
+                
+                <div class="timeline-box">
+                    <h3>۵. توجیه اقتصادی بازیافت گرما</h3>
+                    <p>
+                        توجیه اقتصادی بازیافت گرما به شدت وابسته به محل نصب و هزینه سوخت جایگزین (گاز یا برق برای گرمایش) است. در مناطقی که هزینه سوخت بالاست، ROI این سیستم‌ها سریع‌تر خواهد بود. محاسبه می‌شود که در یک دیتاسنتر ۱ مگاواتی، ارزش گرمای قابل بازیافت در سال، می‌تواند معادل **۱۵ تا ۲۵ درصد** از کل قبض انرژی باشد.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide5">
+            <div class="card">
+                <h2>📉 چالش ۲: کارکرد مداوم کمپرسورها در شرایط مناسب محیطی و اتلاف انرژی</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%); border-right-color: #e91e63;">
+                    <h3 style="color: #880e4f; margin-top: 0;">۱. کمپرسور: پرمصرف‌ترین بخش سیستم سرمایش</h3>
+                    <p>
+                        کمپرسورها پرمصرف‌ترین جزء در هر سیستم سرمایشی هستند و تا **۷۰٪ از کل برق مصرفی هواساز** را به خود اختصاص می‌دهند. در دیتاسنترهای سنتی، این تجهیزات تقریباً در تمام طول سال فعال باقی می‌مانند، حتی زمانی که دمای محیط بیرون برای خنک‌سازی کاملاً مناسب و بهینه است.
+                    </p>
+                    <p>
+                        **عدم استفاده از سرمایش رایگان:** این کارکرد غیرضروری، به معنای هدر رفتن هزاران ساعت **سرمایش طبیعی رایگان (Free Cooling Hours)** است. در بسیاری از نقاط ایران، به ویژه در شب‌ها، فصول سرد و مناطق کوهستانی، دمای محیط پایین‌تر از دمای مورد نیاز دیتاسنتر است. نادیده گرفتن این فرصت، یک ناکارآمدی بزرگ در مدیریت انرژی است.
+                    </p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>۲. فرصت طلایی: تحلیل ساعات Free Cooling</h4>
+                    <p>
+                        سرمایش طبیعی از آب سرد یا هوای سرد محیط خارج برای کاهش بار کمپرسورها استفاده می‌کند. این سیستم با یک مبدل حرارتی (و نه سیکل تبرید)، گرمای دیتاسنتر را به محیط بیرون منتقل می‌کند. بر اساس تحلیل داده‌های هواشناسی، مراکز داده می‌توانند سالانه بین **۳۰۰۰ تا ۵۰۰۰ ساعت** (تقریباً نیمی از سال) از این روش استفاده کنند.
+                    </p>
+                    <ul>
+                        <li>**Free Cooling:** زمانی اتفاق می‌افتد که دمای محیط بیرون حدود ۱۰ درجه سانتی‌گراد از دمای آب برگشتی دیتاسنتر پایین‌تر باشد.</li>
+                        <li>**سرمایش رایگان:** در این حالت، کمپرسورها خاموش هستند و فقط پمپ‌ها و فن‌ها (با مصرف برق بسیار پایین) کار می‌کنند.</li>
+                    </ul>
+                </div>
+                
+                <div class="case-study">
+                    <h3>۳. توجیه مالی (تأثیر بر PUE)</h3>
+                    <p>
+                        فعال‌سازی Free Cooling به طور مستقیم PUE را بهبود می‌بخشد. در ساعاتی که Free Cooling فعال است، PUE می‌تواند به نزدیکی **۱.۱** کاهش یابد. در یک دیتاسنتر با بار ۱ مگاوات، اگر ۴۰۰۰ ساعت در سال از Free Cooling استفاده شود، صرفه‌جویی معادل **۴۰۰,۰۰۰ کیلووات ساعت** خواهد بود. این صرفه‌جویی، هزینه خرید و نصب تجهیزات را در مدت کوتاهی جبران می‌کند.
+                    </p>
+                </div>
+                
+                <div class="timeline-box">
+                    <h3>۴. هم‌افزایی با محصورسازی (Containment)</h3>
+                    <p>
+                        محصورسازی راهرو (راهکار ۱) باعث می‌شود دمای هوای برگشتی (Return Air) به هواسازها بالاتر رود (مثلاً از ۲۸ به ۳۸ درجه). این افزایش دما، **پنجره زمانی Free Cooling** را به شدت گسترش می‌دهد، زیرا اکنون اختلاف دمای بیشتری با محیط بیرون وجود دارد و سیستم می‌تواند در دماهای بالاتر محیط بیرون (مثلاً تا ۲۵ درجه) نیز از سرمایش طبیعی استفاده کند.
+                    </p>
+                </div>
+                
+                <div class="risk-assessment">
+                    <h3>۵. ریسک تأخیر در اجرای Free Cooling</h3>
+                    <p>
+                        تأخیر در به‌روزرسانی زیرساخت برای Free Cooling، به معنای ادامه کارکرد کمپرسورها با مصرف برق بالا است. این نه تنها هزینه‌ها را افزایش می‌دهد، بلکه با کارکرد اضافی کمپرسور، استهلاک و احتمال خرابی آن‌ها نیز بالاتر می‌رود. در حالی که فناوری‌های Free Cooling (مانند DX, Adiabatic, Indirect Evaporative Cooling) برای بسیاری از اقلیم‌ها موجود هستند.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide6">
+            <div class="card">
+                <h2>📈 راهکار ۲: بهینه‌سازی سیستم سرمایش با استفاده از سرمایش طبیعی (Free Cooling)</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-right-color: #4caf50;">
+                    <h3 style="color: #2e7d32; margin-top: 0;">۱. استراتژی پیاده‌سازی: تلفیق تبرید با سرمایش رایگان</h3>
+                    <p>
+                        بهترین راهکار، به‌کارگیری سیستم‌هایی است که توانایی عملکرد در حالت **"Dual-Mode"** را دارند. این سیستم‌ها (مانند سیستم‌های پکیج هوشمند) می‌توانند بر اساس دمای محیط، به صورت خودکار بین حالت **"سرمایش مکانیکی" (کمپرسور فعال)** و **"Free Cooling" (کمپرسور غیرفعال)** سوئیچ کنند.
+                    </p>
+                    <ul>
+                        <li>**Free Cooling مستقیم (Direct Air):** هوای فیلتر شده محیط مستقیماً وارد دیتاسنتر می‌شود (در مناطق با آلودگی و رطوبت کنترل شده).</li>
+                        <li>**Free Cooling غیرمستقیم (Indirect/Chilled Water):** رایج‌ترین روش. هوای گرم دیتاسنتر و هوای سرد محیط بیرون از طریق یک مبدل حرارتی تبادل می‌شوند بدون اینکه با هم مخلوط شوند (حفظ تمیزی هوا و رطوبت داخلی).</li>
+                    </ul>
+                </div>
+
+                <div class="timeline-box">
+                    <h4>۲. گام‌های عملی برای راه‌اندازی Free Cooling</h4>
+                    <p>
+                        تمرکز بر روی سیستم‌های مبتنی بر آب سرد (Chilled Water) است که انعطاف‌پذیری بیشتری در تبادل حرارتی دارند:
+                    </p>
+                    <ul>
+                        <li>**نصب مبدل صفحه ای (Plate Heat Exchanger):** نصب این مبدل در مدار آب سرد، به آب اجازه می‌دهد تا قبل از ورود به چیلر، مستقیماً توسط آب سرد برج خنک‌کننده (یا هوای سرد محیط) خنک شود.</li>
+                        <li>**کنترل هوشمند:** برنامه‌ریزی سیستم کنترل برای اولویت دادن به حالت Free Cooling در دمای محیط زیر $18^{\circ}C$ و خاموش کردن کمپرسورها در دمای زیر $10^{\circ}C$.</li>
+                        <li>**تنظیمات چیلر (Chiller Setpoint):** افزایش دمای آب سرد خروجی چیلر (مثلاً از $7^{\circ}C$ به $10^{\circ}C$ یا بالاتر) برای افزایش ساعات Free Cooling.</li>
+                    </ul>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>۳. مزیت: افزایش ظرفیت موجود (Capacity Relief)</h3>
+                    <p>
+                        Free Cooling نه تنها هزینه را کاهش می‌دهد، بلکه بار حرارتی (Heat Load) را از چیلر اصلی کم می‌کند. این کار به معنای افزایش ظرفیت در دسترس (Headroom) در سیستم سرمایش است، که برای رشد آینده تجهیزات IT و یا حفظ پایداری در روزهای بسیار گرم، حیاتی است. این راهکار به معنای **به تأخیر انداختن نیاز به خرید چیلرهای جدید** است.
+                    </p>
+                </div>
+
+                <div class="case-study">
+                    <h3>۴. توجیه مالی: کاهش مصرف سالانه</h3>
+                    <p>
+                        یک دیتاسنتر که با PUE $1.8$ کار می‌کند و ۳۰۰۰ ساعت Free Cooling را فعال می‌کند، می‌تواند PUE میانگین سالانه خود را به $1.4$ برساند. این امر منجر به کاهش سالانه حدود **۲۲٪** در مصرف برق تأسیسات (غیر از IT) می‌شود. بازگشت سرمایه در این نوع پروژه‌ها (با احتساب نصب مبدل حرارتی) اغلب بین **۲ تا ۳ سال** است.
+                    </p>
+                </div>
+
+                <div class="risk-assessment">
+                    <h3>۵. ریسک‌های کنترل کیفیت هوا در Free Cooling مستقیم</h3>
+                    <p>
+                        در روش Free Cooling مستقیم (Direct Free Cooling)، ریسک ورود ذرات آلوده (گرد و غبار) و کنترل رطوبت به داخل دیتاسنتر وجود دارد. بنابراین، نیاز به نصب فیلترهای هوا با استاندارد بالا (مانند MERV 11 یا بالاتر) و کنترل‌کننده‌های رطوبت دقیق ضروری است. برای دیتاسنترهای حیاتی، Free Cooling غیرمستقیم (Indirect) که هوا را مخلوط نمی‌کند، ترجیح داده می‌شود.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide7">
+            <div class="card">
+                <h2>💻 چالش ۳: پایش کورکورانه و تصمیم‌گیری غیر دقیق با سیستم‌های کنترلی سنتی</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%); border-right-color: #e91e63;">
+                    <h3 style="color: #880e4f; margin-top: 0;">۱. مشکل: کنترل‌های دمایی نقطه‌ای و غیرنمایشی</h3>
+                    <p>
+                        بسیاری از دیتاسنترها همچنان بر اساس سنسورهای دمای قدیمی و ساده‌ای کار می‌کنند که صرفاً دمای کلی اتاق (Room Temperature) یا دمای برگشتی به هواساز را می‌خوانند. این نوع کنترل **"کورکورانه"** است، زیرا دمای واقعی هوای ورودی به حیاتی‌ترین تجهیزات (بالای رک‌ها و رک‌های با چگالی بالا) را نمی‌داند.
+                    </p>
+                    <p>
+                        **پیامد:** برای اطمینان از اینکه نقاط داغ زیر حد مجاز باقی بمانند، اپراتور مجبور است کل دیتاسنتر را بیش از حد سرد نگه دارد (Over-Cooling). این کار منجر به هدر رفت انرژی و مصرف برق بالاتر از حد نیاز می‌شود، زیرا دمای تنظیم شده (Set Point) برای احتیاط بسیار پایین نگه داشته شده است.
+                    </p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>۲. محدودیت‌های سیستم‌های کنترلی سنتی (BMS)</h4>
+                    <p>
+                        سیستم‌های مدیریت ساختمان (BMS) معمولاً برای کنترل سیستم‌های HVAC عمومی طراحی شده‌اند و فاقد قابلیت‌های هوشمند و تحلیلی لازم برای یک مرکز داده مدرن هستند:
+                    </p>
+                    <ul>
+                        <li>**عدم ارتباط با تجهیزات IT:** عدم توانایی در خواندن بار حرارتی (Heat Load) و وضعیت سرورها.</li>
+                        <li>**قوانین ساده On/Off:** فقط بر اساس حد بالا و پایین دما کار می‌کنند، نه بر اساس پیش‌بینی بار حرارتی آینده یا راندمان فعلی.</li>
+                        <li>**عدم محاسبه PUE Real-time:** اپراتور نمی‌تواند در لحظه تأثیر تصمیمات خود بر شاخص‌های کلیدی راندمان را ببیند.</li>
+                    </ul>
+                </div>
+                
+                <div class="case-study">
+                    <h3>۳. خطر از دست رفتن پایداری در کنترل سنتی</h3>
+                    <p>
+                        فرض کنید یک رک جدید با چگالی بالا نصب می‌شود. سیستم کنترل سنتی تا زمانی که سنسور اصلی اتاق، افزایش دما را تشخیص ندهد، کاری نمی‌کند. در آن زمان، نقطه‌ داغ در رک جدید ممکن است از قبل ایجاد شده باشد. این **واکنش دیرهنگام**، خطر خرابی سرویس و نیاز به تنظیمات اضطراری (و پرمصرف) را افزایش می‌دهد. سیستم باید توانایی **پیش‌بینی** نیاز سرمایشی را داشته باشد.
+                    </p>
+                </div>
+                
+                <div class="timeline-box">
+                    <h3>۴. نیاز به دید جامع و یکپارچه</h3>
+                    <p>
+                        برای بهینه‌سازی واقعی، نیاز است که داده‌های تجهیزات IT (بار سرورها، استفاده از CPU و ...) با داده‌های تأسیسات (مصرف برق هواسازها، دما، رطوبت) یکپارچه شوند. این یکپارچگی فقط از طریق یک سیستم مدیریت زیرساخت مرکز داده (DCIM) یا یک سیستم کنترل هوشمند مبتنی بر هوش مصنوعی/یادگیری ماشین (AI/ML) امکان‌پذیر است.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide8">
+            <div class="card">
+                <h2>🧠 راهکار ۳: کنترل هوشمند محیطی و استفاده از DCIM/AI برای مدیریت انرژی</h2>
+                
+                <div class="info-box" style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border-right-color: #00bcd4;">
+                    <h3 style="color: #006064; margin-top: 0;">۱. قلب راهکار: مدیریت زیرساخت مرکز داده (DCIM)</h3>
+                    <p>
+                        **DCIM (Data Center Infrastructure Management)** یک بستر نرم‌افزاری است که تمام داده‌های تأسیسات (برق و سرمایش) و تجهیزات IT را در یک نمای واحد جمع‌آوری می‌کند. این سیستم با استفاده از یک شبکه متراکم از سنسورها، از حالت **"کنترل کورکورانه"** به **"کنترل آگاهانه"** تغییر وضعیت می‌دهد.
+                    </p>
+                    <p>
+                        **هدف:** دیدن دمای ورودی (Intake Air) به هر رک در سه نقطه مختلف (پایین، وسط، بالا) و تنظیم دقیق‌تر ظرفیت هواسازها (CFM) بر اساس نیاز واقعی و نه دمای کلی اتاق.
+                    </p>
+                </div>
+
+                <div class="timeline-box">
+                    <h4>۲. پیاده‌سازی کنترل حلقه بسته هوشمند (AI/ML)</h4>
+                    <p>
+                        بهترین راهکار، به‌کارگیری سیستم‌های AI/ML است که بر اساس DCIM کار می‌کنند. این سیستم‌ها می‌توانند:
+                    </p>
+                    <ul>
+                        <li>**پیش‌بینی بار حرارتی:** با تحلیل روند بار IT و دمای محیط بیرون، پیش از ایجاد نقطه‌ داغ، عملکرد هواسازها و چیلرها را تنظیم می‌کنند (کنترل پیشگیرانه).</li>
+                        <li>**مدیریت PUE:** سیستم به صورت خودکار Set Pointهای دمایی و رطوبتی را طوری تنظیم می‌کند که در عین حفظ استاندارد ASHRAE، کمترین مصرف برق را برای رسیدن به هدف PUE داشته باشد.</li>
+                        <li>**یکپارچگی با Free Cooling:** سیستم به صورت خودکار تشخیص می‌دهد که چه زمانی باید کمپرسورها را خاموش کرده و به Free Cooling سوئیچ کند و در تمام ساعات قابل استفاده از آن بهره ببرد.</li>
+                    </ul>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>۳. مزیت: افزایش ۱۰۰٪ دید عملیاتی و کاهش ریسک</h3>
+                    <p>
+                        با استفاده از DCIM، اپراتورها دیگر حدس نمی‌زنند؛ آن‌ها دقیقاً می‌دانند چه اتفاقی می‌افتد. این امر مدیریت ظرفیت (Capacity Management) را آسان می‌کند و تضمین می‌دهد که $N+1$ یا $2N$ در سیستم سرمایش، واقعاً قابل استفاده است و هدر نخواهد رفت. این سیستم به عنوان مغز متفکر برای حفظ پایداری و راندمان، عمل می‌کند.
+                    </p>
+                </div>
+
+                <div class="case-study">
+                    <h3>۴. توجیه مالی نهایی و تجمیعی</h3>
+                    <p>
+                        اجرای هر سه راهکار (Containment، Free Cooling و DCIM/AI) به صورت هم‌افزا، بیشترین تأثیر مالی را دارد. یک مرکز داده با اجرای کامل این سه گام می‌تواند انتظار **۴۰٪ تا ۶۰٪ صرفه‌جویی در مصرف برق سیستم سرمایش** را داشته باشد. هزینه DCIM یک سرمایه‌گذاری پربازده است که به مدیر امکان می‌دهد نه تنها انرژی، بلکه تمام دارایی‌ها و فضای دیتاسنتر را مدیریت کند.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide9">
+            <h1>✅ جمع‌بندی نهایی، توجیه اقتصادی و نقشه راه</h1>
+            <p style="text-align: center; color: white; font-size: 1.2em; margin-top: -15px; margin-bottom: 20px; position: relative; z-index: 2;">
+                طرح سه‌گانه با تمرکز بر بازگشت سرمایه سریع و پایداری بلندمدت
+            </p>
+            <div class="card">
+                <h2>۱. توجیه اقتصادی و مزیت کم‌هزینه بودن طرح</h2>
+                <div class="info-box" style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border-right-color: #0097a7;">
+                    <p>
+                        این طرح یک برنامه **سرمایه‌گذاری عملیاتی** است که با هدف اصلی **کاهش هزینه‌های جاری (OPEX)** و دستیابی به شاخص **PUE زیر ۱.۵** تدوین شده است. موفقیت این طرح در گرو اجرای گام‌های متوالی است که هر کدام زمینه را برای افزایش راندمان گام بعدی فراهم می‌آورند.
+                    </p>
+                    <p>
+                        **کم‌هزینه‌ترین و پربازده‌ترین گام، فاز اول (محصورسازی)** است. این فاز با حداقل نیاز به سرمایه‌گذاری در زیرساخت‌های گران قیمت (مانند چیلرها) آغاز می‌شود و نتایج آن (کاهش نشت هوا و افزایش دمای Set Point) در کوتاه‌ترین زمان، صرفه‌جویی قابل توجهی در قبض برق سیستم سرمایش ایجاد می‌کند. این **بازگشت سرمایه سریع**، خود بودجه مورد نیاز برای فازهای بعدی را تضمین می‌کند.
+                    </p>
+                    <p>
+                        اجرای کامل طرح، دیتاسنتر را به یک زیرساخت با **پایداری بالا، ریسک عملیاتی پایین و مطابقت با استانداردهای جهانی** تبدیل می‌کند و عمر مفید تجهیزات را به شکل چشمگیری افزایش می‌دهد.
+                    </p>
+                </div>
+
+                <h2>۲. نقشه راه و زمان‌بندی عملیاتی (تخمین تقریبی)</h2>
+                <p>
+                    اجرای موفق این طرح نیازمند تعهد به یک نقشه راه فازبندی شده است. زمان‌بندی زیر بر اساس یک دیتاسنتر با ابعاد متوسط (حدود ۵۰ رک) تخمین زده شده است:
+                </p>
+
+                <table class="timeline-table">
+                    <thead>
+                        <tr>
+                            <th>فاز اجرایی</th>
+                            <th>اهداف کلیدی</th>
+                            <th>زمان تقریبی مورد نیاز</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>**فاز ۱: مدیریت جریان هوا (Containment)**</td>
+                            <td>مسدودسازی نشت‌ها (پنل‌ها و کاورها)، نصب موانع فیزیکی راهروهای سرد و گرم، تنظیم Set Point هواسازها.</td>
+                            <td>**۲ تا ۴ هفته**</td>
+                        </tr>
+                        <tr>
+                            <td>**فاز ۲: سرمایش طبیعی (Free Cooling)**</td>
+                            <td>نصب مبدل‌های حرارتی (Plate Heat Exchanger) یا سیستم‌های Hybrid، تنظیم سیستم کنترل برای سوئیچ خودکار بین تبرید و Free Cooling.</td>
+                            <td>**۲ تا ۴ ماه**</td>
+                        </tr>
+                        <tr>
+                            <td>**فاز ۳: کنترل هوشمند (DCIM/AI)**</td>
+                            <td>نصب شبکه‌ی متراکم سنسورهای پایش، استقرار نرم‌افزار DCIM، یکپارچه‌سازی با تجهیزات IT و پیاده‌سازی الگوریتم‌های کنترل هوشمند.</td>
+                            <td>**۴ تا ۶ ماه**</td>
+                        </tr>
+                        <tr>
+                            <td>**فاز نهایی: ارزیابی و تثبیت**</td>
+                            <td>تثبیت PUE هدف (حدود ۱.۳)، آموزش پرسنل برای بهره‌برداری از سیستم‌های هوشمند، اجرای نهایی تنظیمات فن‌ها.</td>
+                            <td>**مستمر**</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="slide" id="slide10">
+            <h1>👤 مشخصات فردی و تماس</h1>
+            <p style="text-align: center; color: white; font-size: 1.2em; margin-top: -15px; margin-bottom: 20px; position: relative; z-index: 2;">
+                اطلاعات تماس برای همکاری‌های آتی
+            </p>
+            <div class="contact-card">
+                <div class="contact-icon">📞</div>
+                <h2 style="border: none; text-align: center; color: #673ab7; margin-bottom: 30px;">سینا مدرسی</h2>
+                
+                <div class="contact-info">
+                    <p>
+                        <strong>سمت/تخصص:</strong> کارشناس دیتا و سویچ
+                    </p>
+                    <p>
+                        <strong>تحصیلات:</strong> دکتری مهندسی نرم افزار
+                    </p>
+                    <p style="font-size: 1.5em; margin-top: 30px; color: #388e3c;">
+                        <strong>شماره تماس:</strong> ۰۹۱۸۰۱۰۸۲۸۴
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        </div>
+
+    <div class="bottom-nav">
+        <button class="bottom-btn" onclick="openNav()">&#9776; منو</button>
+        <div style="color: white; font-weight: bold; font-size: 1.1em;">
+            اسلاید <span id="slide-number">۱</span> از <span id="total-slides">۱۱</span>
+        </div>
+        <button class="bottom-btn" onclick="nextSlide()">&#8592; بعدی</button>
+    </div>
+    
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        // تعداد کل اسلایدها اکنون ۱۱ است (از ۰ تا ۱۰)
+        const totalSlides = slides.length; 
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+            });
+            if (slides[index]) {
+                slides[index].classList.add('active');
+                currentSlide = index;
+                document.getElementById('slide-number').textContent = currentSlide + 1;
+                window.scrollTo(0, 0); // Scroll to top on slide change
+            }
+        }
+
+        function changeSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                showSlide(index);
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function openNav() {
+            document.getElementById("mySidebar").classList.add('open');
+        }
+
+        function closeNav() {
+            document.getElementById("mySidebar").classList.remove('open');
+        }
+
+        // Keyboard navigation (optional)
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                nextSlide(); // ArrowLeft is Next (since it's RTL)
+            } else if (event.key === 'ArrowRight') {
+                prevSlide(); // ArrowRight is Previous
+            } else if (event.key === 'Escape') {
+                closeNav();
+            }
+        });
+
+        // Initial load
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
